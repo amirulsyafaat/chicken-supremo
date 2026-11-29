@@ -55,12 +55,14 @@
 </div>
 
 <script>
+  const API = 'https://chicken-supremo.onrender.com';
+
   async function fetchOrders() {
     const grid = document.getElementById('orders-grid');
     if (!grid) return;
 
     try {
-      const response = await fetch('http://127.0.0.1:5000/api/admin/orders');
+      const response = await fetch(`${API}/api/admin/orders`);
       if (!response.ok) throw new Error('Server status ' + response.status);
       
       const orders = await response.json();
@@ -107,7 +109,7 @@
             <div class="pay-box">
               <div><strong>Method:</strong> ${methodDisplay}</div>
               ${isPayNow ? `<div><strong>Bank Txn Ref:</strong> <span class="txn-ref">${txnRef}</span></div>` : ''}
-              ${isPayNow && paymentProof ? `<div style="margin-top:8px"><a href="http://127.0.0.1:5000${paymentProof}" target="_blank" style="color:#ffd400">View uploaded payment screenshot ↗</a></div>` : ''}
+              ${isPayNow && paymentProof ? `<div style="margin-top:8px"><a href="${API}${paymentProof}" target="_blank" style="color:#ffd400">View uploaded payment screenshot ↗</a></div>` : ''}
             </div>
 
             <div class="items-list">
@@ -135,13 +137,13 @@
 
     } catch (err) {
       console.error('Error fetching orders:', err);
-      grid.innerHTML = '<p style="color: #e74c3c;">⚠️ Server connection error. Ensure python app.py is running on port 5000.</p>';
+      grid.innerHTML = '<p style="color: #e74c3c;">⚠️ Server connection error. The server may be waking up, so wait 30 seconds and refresh.</p>';
     }
   }
 
   async function verifyOrder(orderId) {
     try {
-      const res = await fetch(`http://127.0.0.1:5000/api/admin/orders/${orderId}/verify`, { method: 'POST' });
+      const res = await fetch(`${API}/api/admin/orders/${orderId}/verify`, { method: 'POST' });
       const result = await res.json();
       if (result.success) fetchOrders();
     } catch (err) { alert('Failed to verify order.'); }
@@ -149,7 +151,7 @@
 
   async function completeOrder(orderId) {
     try {
-      const res = await fetch(`http://127.0.0.1:5000/api/admin/orders/${orderId}/complete`, { method: 'POST' });
+      const res = await fetch(`${API}/api/admin/orders/${orderId}/complete`, { method: 'POST' });
       const result = await res.json();
       if (result.success) fetchOrders();
     } catch (err) { alert('Failed to complete order.'); }
@@ -158,7 +160,7 @@
   async function resetAllOrders() {
     if (confirm('Are you sure you want to clear ALL orders?')) {
       try {
-        const res = await fetch('http://127.0.0.1:5000/api/admin/orders/reset', { method: 'POST' });
+        const res = await fetch(`${API}/api/admin/orders/reset`, { method: 'POST' });
         const result = await res.json();
         if (result.success) fetchOrders();
       } catch (err) { alert('Failed to reset orders.'); }
